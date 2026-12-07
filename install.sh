@@ -12,7 +12,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"; SKILLSRC="$HERE/skills"
-SKILLS="slides-template slides-guidance slides-video pptx-iguanatex"
+SKILLS="slides-guidance slides-template slides-equation slides-video"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 DEST="$HOME/.claude/skills"; PROJECT=""; IGUANA=1; DRY=0; YES=0
 

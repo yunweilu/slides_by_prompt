@@ -1,6 +1,6 @@
 {
   "name": "slides-by-prompt",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Make and edit PowerPoint decks from prompts on macOS: the Institut quantique / UdeS template, IguanaTeX equations and equation diagrams, scrubbable animations, and safe editing of decks open in PowerPoint.",
   "author": { "name": "Yunwei Lu", "url": "https://github.com/yunweilu" },
   "homepage": "https://github.com/yunweilu/slides_by_prompt",

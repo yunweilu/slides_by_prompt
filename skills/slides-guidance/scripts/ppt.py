@@ -9,7 +9,7 @@ lost. So: close (save first) -> edit the file -> reopen at the edited slide.
                               prints OPEN-WAS-YES / OPEN-WAS-NO so the caller knows whether to reopen
   ppt.py reopen DECK [SLIDE]  open DECK in PowerPoint and go to SLIDE (1-based)
 
-Backups: $TMPDIR/iguana_slide_backups/<YYYYmmdd-HHMMSS>-closed-<name> (same folder as the pptx-iguanatex skill).
+Backups: $TMPDIR/iguana_slide_backups/<YYYYmmdd-HHMMSS>-closed-<name> (same folder as the slides-equation skill).
 """
 from __future__ import annotations
 

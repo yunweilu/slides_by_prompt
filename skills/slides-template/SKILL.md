@@ -1,6 +1,6 @@
 ---
 name: slides-template
-description: The user's house slide style (Institut quantique / Université de Sherbrooke "Basic template", converted from Keynote to PowerPoint). Use whenever the user asks for new slides, a new deck or a presentation, adds slides to a deck built from it, or asks to convert/restyle an existing deck into the template - start from assets/IQ_template.pptx (or scripts/convert_deck.py for an existing deck) and follow its fonts, sizes, colours and positions. Use with pptx-iguanatex (equations), slides-video (animations) and slides-guidance (decks open in PowerPoint).
+description: The user's house slide style (Institut quantique / Université de Sherbrooke "Basic template", converted from Keynote to PowerPoint). Use whenever the user asks for new slides, a new deck or a presentation, adds slides to a deck built from it, or asks to convert/restyle an existing deck into the template - start from assets/IQ_template.pptx (or scripts/convert_deck.py for an existing deck) and follow its fonts, sizes, colours and positions. Use with slides-equation (equations), slides-video (animations) and slides-guidance (decks open in PowerPoint).
 ---
 
 # IQ / UdeS slide template
@@ -10,14 +10,14 @@ description: The user's house slide style (Institut quantique / Université de S
 Source: the IQ Keynote "Basic template" (Keynote, 1920×1080 pt). Converted on 2026-12-02 by
 Keynote export → `scripts/scale_pptx.py` (every length and font size × ½) to **`assets/IQ_template.pptx`**:
 standard PowerPoint 16:9, 13.333×7.5 in = **960×540 pt**, the same size as the user's other decks and as
-pptx-iguanatex assumes. Work in PowerPoint (.pptx), not Keynote: .key is binary and can't be edited reliably.
+slides-equation assumes. Work in PowerPoint (.pptx), not Keynote: .key is binary and can't be edited reliably.
 
 ## New deck
 1. Write an outline JSON in the scratchpad (format in the `new_deck.py` docstring): cover (title + lines), content
    slides (title, `color` gray|blue, optional `body` paragraphs, `bullets`), optional end slide.
 2. `uv run --no-project --with python-pptx python <skill-dir>/scripts/new_deck.py SPEC.json OUT.pptx`
    (puts the deck where the user wants it; ask if unclear).
-3. Add figures (python-pptx `add_picture` inside the free area below), equations (pptx-iguanatex, `size` 20 for body
+3. Add figures (python-pptx `add_picture` inside the free area below), equations (slides-equation, `size` 20 for body
    math), animations (slides-video).
 4. Check by rendering: PowerPoint AppleScript `save presentation "X.pptx" in POSIX file "/…/X.pdf" as save as PDF`, then
    PyMuPDF (`uv run --no-project --with pymupdf`) to PNG, and look at it. (pdftoppm may be missing. Match PowerPoint
@@ -50,7 +50,7 @@ Theme font **Helvetica Neue** (major and minor). Text boxes are plain text boxes
 | end-slide title ("Summary") | Helvetica Neue **Bold** | 29 | `#FFFFFF` | 300, 1, 208, 47 |
 | end-slide bullets | Helvetica Neue Medium | 18 | `#FFFFFF` | 37, 104, 519, auto; "•" at 80 %, 23.5 pt before |
 
-- **Free area on content slides**: x ≈ 40–920, y ≈ 60–520 (title ends at y ≈ 52). Give pptx-iguanatex these
+- **Free area on content slides**: x ≈ 40–920, y ≈ 60–520 (title ends at y ≈ 52). Give slides-equation these
   bounds, not the 145–490 it states for default layouts.
 - Content slides: white background ("Vierge" layout, no logos). Cover ("Page couverture") has the green→teal IQ
   graphic at right, funding logos (UdeS, FRQNT, Économie et Innovation Québec, NSERC, CFREF, ARO, DOE, CIFAR) bottom

@@ -4,10 +4,10 @@ Four Claude Code skills for making and editing PowerPoint decks in the Institut 
 
 | skill | what it does |
 |---|---|
+| `slides-guidance` | The entry point: tells Claude which of the three skills below a request needs and in what order. Also edits a deck that is open in PowerPoint for Mac without asking you to close it (save, close, edit, reopen via AppleScript), and changes one already-compiled IguanaTeX equation. |
 | `slides-template` | IQ / UdeS template (from the Keynote "Basic template", converted to a 13.33×7.5 in .pptx). Builds a new deck from an outline (`new_deck.py`) or converts an existing deck into the template (`convert_deck.py`), keeping figures, IguanaTeX equations, videos and notes. |
-| `pptx-iguanatex` | Puts equations or an equation diagram (boxes, arrows, LaTeX) on a slide as IguanaTeX placeholders, which your IguanaTeX add-in then compiles. |
+| `slides-equation` | Puts equations or an equation diagram (boxes, arrows, LaTeX) on a slide as IguanaTeX placeholders, which your IguanaTeX add-in then compiles. |
 | `slides-video` | Puts an animation or parameter sweep (folder of PNG frames) into a deck as a scrubbable MP4 with seek-bar bookmarks, or as frame slides with a clickable slider. |
-| `slides-guidance` | Edits a deck that is open in PowerPoint for Mac without asking you to close it (save, close, edit, reopen via AppleScript), and edits an already-compiled IguanaTeX equation. |
 
 ![How the slide skills work together](flowchart.png)
 
@@ -45,7 +45,7 @@ recompilation of displays whose LaTeX tag was changed by an assistant) and the b
 
 or follow `IguanaTex/AUTO-REGENERATE.md` by hand. With it, the "edit a compiled equation" route in
 slides-guidance (set `IGUANATEXSTATUS=pending`, then select the shape or run "Update changed displays") works, and
-pptx-iguanatex placeholders compile automatically when selected. With stock IguanaTeX, re-run pptx-iguanatex with
+slides-equation placeholders compile automatically when selected. With stock IguanaTeX, re-run slides-equation with
 `--replace-latex` instead.
 
 ## Install without the plugin system
@@ -68,7 +68,7 @@ Don't install both ways at once, or each skill shows up twice.
 - macOS with Microsoft PowerPoint (rendering checks and open-deck editing use AppleScript; allow your terminal / VS Code
   to control PowerPoint when macOS asks).
 - `uv` (scripts run with `uv run --no-project --with python-pptx ...`), Python 3.
-- IguanaTeX add-in + a LaTeX installation for the equation skills (pptx-iguanatex also uses a local `latex` for its
+- IguanaTeX add-in + a LaTeX installation for the equation skills (slides-equation also uses a local `latex` for its
   layout preview). slides-video needs no system ffmpeg: it uses the `imageio-ffmpeg` wheel via uv.
 - Helvetica Neue (built into macOS) for the template fonts.
 - Converted / generated decks are written as new files; originals are never overwritten.

@@ -1,11 +1,32 @@
 ---
 name: slides-guidance
-description: How to edit a PowerPoint deck (.pptx) that the user may have open in Microsoft PowerPoint on macOS without asking them to close it - save and close it via AppleScript, edit the file on disk, reopen it at the edited slide - plus how to change an IguanaTeX equation that is already compiled. Use before writing to any .pptx on macOS, together with pptx-iguanatex or slides-video.
+description: Start here for any slides or PowerPoint request on macOS - a new deck or presentation, restyling or converting a deck, equations or a derivation tree on a slide, an animation or frame sweep, a figure, or any edit to a .pptx the user may have open. Says which slide skill to use (slides-template, slides-equation, slides-video) and in what order, and how to edit a deck that is open in PowerPoint without asking the user to close it (save, close, edit, reopen via AppleScript), including changing one IguanaTeX equation that is already compiled.
 ---
 
-# Editing a deck the user has open
+# Slide skills: which one to use
 
 `<skill-dir>` below = this skill's own folder (the "Base directory for this skill" shown when it loads; quote it if it contains spaces).
+
+Load the skill(s) the request needs before acting; their scripts and flags are documented there, not here.
+
+| the user asks for | use |
+|---|---|
+| new slides, a deck or a presentation (from an outline, notes, a paper) | **slides-template** → new deck |
+| restyle / convert an existing deck to the IQ template | **slides-template** → convert (writes a new file) |
+| equations, a derivation tree, LaTeX on a slide, "with IguanaTeX" | **slides-equation** |
+| change one equation that IguanaTeX has already compiled | this skill, "Changing an IguanaTeX equation" below |
+| an animation, video, GIF, frame sweep, slider | **slides-video** |
+| a figure or plot on a slide | python-pptx `add_picture` inside the free area given in **slides-template** |
+| any other edit to an existing .pptx | this skill, "Editing a deck the user has open" below |
+
+Whole talk, in order:
+1. **slides-template** first: build the deck (or convert one) so every later step uses its sizes and free area.
+2. Then, slide by slide as needed: **slides-equation**, **slides-video**, figures.
+3. Every write to a deck on disk goes through "Editing a deck the user has open" below.
+4. Render and look at the result (slides-template, "Check by rendering"); tell the user which IguanaTeX placeholders
+   they still have to compile (click each one, or "Update changed displays").
+
+# Editing a deck the user has open
 
 PowerPoint keeps an open deck in memory and writes it back on save, so an edit made to the .pptx on disk while it is
 open is lost (a `~$<name>.pptx` lock file next to the deck means it is open). The user does **not** want to be asked
@@ -30,7 +51,7 @@ Compiled displays are pictures (no longer named `ig:*`) with a tag part (`ppt/ta
 rels) holding `LATEXADDIN` (full document) and `IGUANATEXSTATUS`. To change one equation without touching the others:
 edit the math inside `LATEXADDIN` and set `IGUANATEXSTATUS` to `pending` (needs the auto-regenerate IguanaTeX build shipped with this plugin,
 `<skill-dir>/../../IguanaTex/AI_EDITING.md`). The user then clicks it or runs "regenerate changed displays". Only
-re-run pptx-iguanatex with `--replace-latex` when all of the slide's equations should be redone.
+re-run slides-equation with `--replace-latex` when all of the slide's equations should be redone.
 
 ## AppleScript notes (PowerPoint for Mac)
 - List decks: `full name of presentation i` is the POSIX path. Match on it, not on `name` (two decks can share a name).

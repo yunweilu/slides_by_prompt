@@ -1,5 +1,5 @@
 ---
-name: pptx-iguanatex
+name: slides-equation
 description: Put equations or an equation diagram (boxes, arrows, labels + LaTeX) on a slide of an existing .pptx so that the user's IguanaTeX add-in renders the math. Use when the user asks to add LaTeX/equations/a derivation tree to a PowerPoint slide "with IguanaTeX", or to put pasted math or an ASCII equation diagram onto a slide.
 ---
 

@@ -1,13 +1,13 @@
 # IguanaTeX 1.62.1 + auto-regenerate
 
 This folder is IguanaTeX (https://github.com/Jonathan-LeRoux/IguanaTex, v1.62.1, CC BY 3.0, see `LICENSE.txt`)
-with one addition. It lets an AI assistant (Claude Code via the `pptx-iguanatex` /
+with one addition. It lets an AI assistant (Claude Code via the `slides-equation` /
 `slides-guidance` skills, or Claude in PowerPoint) write LaTeX into a slide and have IguanaTeX compile it:
 
 - A shape whose `LATEXADDIN` tag changed (with `IGUANATEXSTATUS` = `pending`) is recompiled automatically when you
   select it or change slide ("Auto-update" toggle in the ribbon, on by default).
 - Ribbon command **"Update changed displays"** recompiles every changed display in the deck at once.
-- A plain shape carrying only a `LATEXADDIN` tag becomes a new display at its position (this is how pptx-iguanatex
+- A plain shape carrying only a `LATEXADDIN` tag becomes a new display at its position (this is how slides-equation
   placeholders work).
 - `IGUANATEXSTATUS` (ok / error) and `IGUANATEXERROR` report compilation results back to the assistant.
 
