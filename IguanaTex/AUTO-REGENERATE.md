@@ -1,7 +1,7 @@
-# IguanaTeX 1.62.1 + auto-regenerate (Yunwei's branch)
+# IguanaTeX 1.62.1 + auto-regenerate
 
-Build of IguanaTeX (https://github.com/Jonathan-LeRoux/IguanaTex, v1.62.1) from the `auto-regenerate` branch of
-https://github.com/yunweilu/IguanaTex. It lets an AI assistant (Claude Code via the `pptx-iguanatex` /
+This folder is IguanaTeX (https://github.com/Jonathan-LeRoux/IguanaTex, v1.62.1, CC BY 3.0, see `LICENSE.txt`)
+with one addition. It lets an AI assistant (Claude Code via the `pptx-iguanatex` /
 `slides-guidance` skills, or Claude in PowerPoint) write LaTeX into a slide and have IguanaTeX compile it:
 
 - A shape whose `LATEXADDIN` tag changed (with `IGUANATEXSTATUS` = `pending`) is recompiled automatically when you
@@ -11,21 +11,23 @@ https://github.com/yunweilu/IguanaTex. It lets an AI assistant (Claude Code via 
   placeholders work).
 - `IGUANATEXSTATUS` (ok / error) and `IGUANATEXERROR` report compilation results back to the assistant.
 
-Details: `CHANGES.txt`, `AI_EDITING.md` (tag protocol, Office.js example).
+Details: top of `change.log`, `AI_EDITING.md` (tag protocol, Office.js example).
 
 ## Install (Mac)
 1. Install stock IguanaTeX for Mac first, for its helper and AppleScript files and LaTeX setup:
    `brew install --cask iguanatexmac latexit-metadata` (or the manual steps in the IguanaTeX README), and check it
    works (Insert LaTeX display).
 2. Quit PowerPoint. Replace the add-in with this build:
-   `cp IguanaTex_v1_62_1.ppam ~/Library/Group\ Containers/UBF8T346G9.Office/User\ Content.localized/Add-Ins.localized/`
+   `cp dist/IguanaTex_v1_62_1.ppam ~/Library/Group\ Containers/UBF8T346G9.Office/User\ Content.localized/Add-Ins.localized/`
    (if your installed file has a different name, remove it from PowerPoint > Tools > PowerPoint Add-ins and add this one).
 3. Start PowerPoint, enable macros for the add-in when asked. The IguanaTeX ribbon now has "Auto-update" and
    "Update changed displays".
 
 Windows: load the same .ppam via File > Options > Add-ins > PowerPoint Add-ins (not tested here).
 
-## Source
-`source/auto-regenerate.patch` (changes to tracked files vs upstream v1.62.1: AppEventHandler.cls, LatexForm.frm,
-Utils.bas, change.log, .gitignore) plus the new files `AutoRegenerate.bas`, `customUI/` (ribbon) and
-`tools/addin_build/` (scripts that rebuild the .ppam from the VBA sources).
+## Source and rebuilding
+The VBA sources in this folder are the upstream v1.62.1 files plus the auto-regenerate changes (`AppEventHandler.cls`,
+`LatexForm.frm`, `Utils.bas`, `change.log`, new `AutoRegenerate.bas`, `customUI/` ribbon); `git log -- IguanaTex/`
+shows them. `tools/addin_build/build.sh` rebuilds `dist/IguanaTex_v1_62_1.ppam` from these sources without the VBA
+editor (it needs the official v1.62.1 .ppam as `dist/IguanaTex_v1_62_1_ORIGINAL_backup.ppam`; `--install` also
+installs it). The repo root's `install.sh` installs `dist/IguanaTex_v1_62_1.ppam` for you.

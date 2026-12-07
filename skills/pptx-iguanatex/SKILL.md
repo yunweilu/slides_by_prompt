@@ -8,7 +8,7 @@ description: Put equations or an equation diagram (boxes, arrows, labels + LaTeX
 `<skill-dir>` below = this skill's own folder (the "Base directory for this skill" shown when it loads; quote it if it contains spaces).
 
 Native PowerPoint shapes for structure (boxes, arrows, text, in the deck's font) + one IguanaTeX **placeholder per
-equation**. IguanaTeX (best with the auto-regenerate build shipped with this plugin, see `<skill-dir>/../../IguanaTex-auto-regenerate/AI_EDITING.md`) compiles a placeholder when the
+equation**. IguanaTeX (best with the auto-regenerate build shipped with this plugin, see `<skill-dir>/../../IguanaTex/AI_EDITING.md`) compiles a placeholder when the
 user selects it or runs the ribbon "regenerate changed displays". **Never render or insert equation pictures yourself.**
 
 ## Steps

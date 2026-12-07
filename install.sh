@@ -74,7 +74,7 @@ done
 # ---------------------------------------------------------------- IguanaTeX
 if [ "$IGUANA" = 1 ]; then
     say ""; say "IguanaTeX (auto-regenerate build)"
-    PPAM="$HERE/IguanaTex-auto-regenerate/IguanaTex_v1_62_1.ppam"
+    PPAM="$HERE/IguanaTex/dist/IguanaTex_v1_62_1.ppam"
     ADDINS="$HOME/Library/Group Containers/UBF8T346G9.Office/User Content.localized/Add-Ins.localized"
     HELPER="/Library/Application Support/Microsoft/Office365/User Content.localized/Add-Ins.localized/libIguanaTexHelper.dylib"
     SCPT="$HOME/Library/Application Scripts/com.microsoft.Powerpoint/IguanaTex.scpt"

@@ -1,7 +1,0 @@
-New in IguanaTex (unreleased)
-- (Win/Mac) Displays whose LaTeX source (LATEXADDIN tag) was changed outside IguanaTex, e.g. by an AI assistant running in PowerPoint, are recompiled automatically when the shape is selected or the slide changes ("Auto-update" toggle in the ribbon, on by default). New "Update changed displays" command does the same for the whole presentation. See AI_EDITING.md.
-- (Win/Mac) A shape that only carries a LATEXADDIN tag is turned into a new display at its position.
-- (Win/Mac) New tags: IGUANATEXRENDERED (hash of the source last compiled), IGUANATEXSTATUS (ok/error) and IGUANATEXERROR (short LaTeX error message) so that assistants can see compilation errors.
-- (Win/Mac) Invalid cursor, engine or output-type tags no longer cause errors when editing a display.
-- (Win/Mac) Fixed application events (e.g. double-click to edit a display) never being active: the event handler lived on the editor form and was destroyed when the form was unloaded at start-up. It is now hooked from the ribbon's onLoad callback.
-

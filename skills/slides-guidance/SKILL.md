@@ -29,7 +29,7 @@ Keep the deck's file mode 644 after a rewrite (a mkstemp rewrite leaves 600).
 Compiled displays are pictures (no longer named `ig:*`) with a tag part (`ppt/tags/tagN.xml`, linked from the slide's
 rels) holding `LATEXADDIN` (full document) and `IGUANATEXSTATUS`. To change one equation without touching the others:
 edit the math inside `LATEXADDIN` and set `IGUANATEXSTATUS` to `pending` (needs the auto-regenerate IguanaTeX build shipped with this plugin,
-`<skill-dir>/../../IguanaTex-auto-regenerate/AI_EDITING.md`). The user then clicks it or runs "regenerate changed displays". Only
+`<skill-dir>/../../IguanaTex/AI_EDITING.md`). The user then clicks it or runs "regenerate changed displays". Only
 re-run pptx-iguanatex with `--replace-latex` when all of the slide's equations should be redone.
 
 ## AppleScript notes (PowerPoint for Mac)

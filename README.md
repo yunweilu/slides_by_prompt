@@ -34,15 +34,16 @@ The plugin installs the skills only. For the equation skills, also install the I
 
 ## IguanaTeX add-in
 
-`IguanaTex-auto-regenerate/` holds the IguanaTeX add-in build these skills were made with (v1.62.1 + automatic
-recompilation of displays whose LaTeX tag was changed by an assistant). Clone this repo and run
+`IguanaTex/` holds the IguanaTeX add-in these skills were made with: the full VBA source (v1.62.1 + automatic
+recompilation of displays whose LaTeX tag was changed by an assistant) and the built add-in
+`IguanaTex/dist/IguanaTex_v1_62_1.ppam`. Clone this repo and run
 
 ```bash
 ./install.sh --dry-run   # show what it would do, change nothing
 ./install.sh             # also copies the skills into ~/.claude/skills (skip that if you use the plugin)
 ```
 
-or follow `IguanaTex-auto-regenerate/README.md` by hand. With it, the "edit a compiled equation" route in
+or follow `IguanaTex/AUTO-REGENERATE.md` by hand. With it, the "edit a compiled equation" route in
 slides-guidance (set `IGUANATEXSTATUS=pending`, then select the shape or run "Update changed displays") works, and
 pptx-iguanatex placeholders compile automatically when selected. With stock IguanaTeX, re-run pptx-iguanatex with
 `--replace-latex` instead.
@@ -57,7 +58,7 @@ pptx-iguanatex placeholders compile automatically when selected. With stock Igua
 
 It checks PowerPoint, uv and LaTeX; copies the four skills from `skills/` (older copies that differ go to
 `~/.claude/skills/.backup-<date>/`); installs stock IguanaTeX through Homebrew if it is missing (asks first); and
-replaces the IguanaTeX add-in with the build in `IguanaTex-auto-regenerate/` (old add-in backed up). It will not touch
+replaces the IguanaTeX add-in with the build in `IguanaTex/dist/` (old add-in backed up). It will not touch
 PowerPoint while presentations are open: close them and re-run. Running it again is safe.
 Manual alternative: `cp -R skills/* ~/.claude/skills/`.
 
@@ -73,8 +74,7 @@ Don't install both ways at once, or each skill shows up twice.
 - Converted / generated decks are written as new files; originals are never overwritten.
 
 ## License
-Skills and scripts: MIT (`LICENSE`). `IguanaTex-auto-regenerate/` is a modified build of
+Skills and scripts: MIT (`LICENSE`). `IguanaTex/` is a modified copy of
 [IguanaTeX](https://github.com/Jonathan-LeRoux/IguanaTex) by Jonathan Le Roux and Zvika Ben-Haim, distributed under
-CC BY 3.0 (`IguanaTex-auto-regenerate/LICENSE.txt`); source of the changes: https://github.com/yunweilu/IguanaTex
-(`auto-regenerate` branch). The slide template in `skills/slides-template/assets/` carries Institut quantique /
+CC BY 3.0 (`IguanaTex/LICENSE.txt`); the changes are listed at the top of `IguanaTex/change.log`. The slide template in `skills/slides-template/assets/` carries Institut quantique /
 Université de Sherbrooke branding.
