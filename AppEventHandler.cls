@@ -17,3 +17,24 @@ Private Sub App_WindowBeforeDoubleClick(ByVal Sel As Selection, ByRef Cancel As 
         Cancel = True
     End If
 End Sub
+
+' Automatic update of displays whose LaTeX source was changed outside IguanaTex (see AutoRegenerate module)
+Private Sub App_WindowSelectionChange(ByVal Sel As Selection)
+    NoteAppEvent "WindowSelectionChange"
+    AutoCheckCurrentSlide
+End Sub
+
+Private Sub App_SlideSelectionChanged(ByVal SldRange As SlideRange)
+    NoteAppEvent "SlideSelectionChanged"
+    AutoCheckCurrentSlide
+End Sub
+
+Private Sub App_PresentationBeforeSave(ByVal Pres As Presentation, Cancel As Boolean)
+    NoteAppEvent "PresentationBeforeSave"
+    AutoCheckCurrentSlide
+End Sub
+
+Private Sub App_PresentationOpen(ByVal Pres As Presentation)
+    NoteAppEvent "PresentationOpen"
+    StampPresentation Pres
+End Sub

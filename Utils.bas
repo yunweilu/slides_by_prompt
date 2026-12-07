@@ -210,8 +210,12 @@ Public Function IsPathWritable(ByVal TempPath As String) As Boolean
 
 TempFolderNotWritable:
     IsPathWritable = False
-    MsgBox "The temporary folder " & TempPath & " appears not to be writable." & vbCrLf & _
-            "If you're trying to use a relative path, you need to have saved your presentation once."
+    If gQuietMode Then
+        gQuietError = "The temporary folder " & TempPath & " appears not to be writable."
+    Else
+        MsgBox "The temporary folder " & TempPath & " appears not to be writable." & vbCrLf & _
+                "If you're trying to use a relative path, you need to have saved your presentation once."
+    End If
 End Function
 
 Public Function CleanPath(TempPath As String) As String
@@ -732,7 +736,9 @@ Public Function convertSVG(inSh As Shape, ByVal ScalingX As Single, ByVal Scalin
     inSh.Select
     Dim ConversionSuccessful As Boolean
     ConversionSuccessful = ApplySVGEdit
-    If ConversionSuccessful = False Then
+    If ConversionSuccessful = False And gQuietMode Then
+        Debug.Print "IguanaTex: SVG conversion to Shape was unsuccessful, inserted the SVG as is."
+    ElseIf ConversionSuccessful = False Then
         MsgBox "SVG conversion to Shape was unsuccessful. " & vbNewLine _
              & "File will be inserted as is, " _
              & "please make sure it displays correctly." & vbNewLine _
