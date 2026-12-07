@@ -107,6 +107,7 @@ def main() -> None:
         mv.name = a.name
         prs.save(a.out)
         z = zipfile.ZipFile(a.out)
+        part = slide_part(z, a.slide)  # python-pptx renumbers slide parts on save (slide7.xml may become slide4.xml)
         s = z.read(f"ppt/slides/{part}").decode()
         z.close()
         print(f"added '{a.name}' on slide {a.slide}")

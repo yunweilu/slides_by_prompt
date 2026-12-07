@@ -20,8 +20,9 @@ user selects it or runs the ribbon "regenerate changed displays". **Never render
    Bloch–Redfield → Davies/ULME tree). Points on a 960×540 slide (16:9); the title placeholder ends near y = 133,
    use y ≈ 145–490, x ≈ 60–900.
 3. Preview without touching the deck, look at the PNG, adjust the spec, repeat:
-   `python3 <skill-dir>/scripts/iguana_slide.py SPEC.json DECK.pptx --slide N --out /scratch/test.pptx --preview /scratch/p.png`
-   (preview = shapes drawn with Arial + local latex renders of the equations; only for checking layout.)
+   `uv run --no-project --with pillow python <skill-dir>/scripts/iguana_slide.py SPEC.json DECK.pptx --slide N --out /scratch/test.pptx --preview /scratch/p.png`
+   (preview = shapes drawn with Arial + local latex renders of the equations; only for checking layout. Pillow is
+   needed only for `--preview`, hence uv.)
 4. Write in place (drop `--out`); backup goes to `$TMPDIR/iguana_slide_backups/`.
 5. Tell the user: open the deck, slide N, click each dashed box or run IguanaTeX "regenerate changed displays", save.
 
