@@ -1,0 +1,6 @@
+.build/
+.swiftpm/
+dist/*
+!dist/IguanaTex_v1_62_1.ppam
+tools/addin_build/.venv/
+__pycache__/
