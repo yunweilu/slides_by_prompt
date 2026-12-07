@@ -1,0 +1,25 @@
+{
+  "_note": "Example slide (2026-11-26): Bloch-Redfield -> Davies / ULME tree. Points on a 960x540 slide; title ends ~y=133.",
+  "shapes": [
+    {"type": "box", "name": "BR box", "x": 320, "y": 146, "w": 320, "h": 44, "line": "595959", "fill": "F2F2F2",
+     "size": 20, "text": [["Bloch–Redfield", {"b": true}], " master equation"]},
+    {"type": "box", "name": "Davies box", "x": 60, "y": 286, "w": 400, "h": 166, "line": "1F5FA0", "fill": "EAF1F8",
+     "anchor": "t", "inset": [6, 8, 6, 4], "size": 22, "bold": true, "color": "1F5FA0", "text": "Davies"},
+    {"type": "box", "name": "ULME box", "x": 500, "y": 286, "w": 400, "h": 166, "line": "C4541A", "fill": "FBEFE8",
+     "anchor": "t", "inset": [6, 8, 6, 4], "size": 22, "bold": true, "color": "C4541A", "text": "ULME"},
+    {"type": "arrow", "name": "secular arrow", "from": [320, 168], "to": [260, 286], "color": "1F5FA0"},
+    {"type": "arrow", "name": "Markov arrow", "from": [640, 168], "to": [700, 286], "color": "C4541A"},
+    {"type": "text", "name": "secular label", "x": 100, "y": 204, "w": 162, "h": 24, "align": "r", "size": 16, "color": "1F5FA0", "text": "secular approx."},
+    {"type": "eq", "name": "sec", "latex": "$\\Gamma \\ll |\\omega-\\omega'|$", "color": "1F5FA0", "size": 18, "x": 262, "y": 230, "anchor": "tr"},
+    {"type": "eq", "name": "corr", "latex": "$C(t)=\\int ds\\, g(t-s)\\,g(s)$", "color": "C4541A", "size": 18, "x": 700, "y": 206, "anchor": "tl"},
+    {"type": "text", "name": "Markov label", "x": 700, "y": 230, "w": 200, "h": 24, "align": "l", "size": 16, "color": "C4541A", "text": "Markov approx."},
+    {"type": "eq", "name": "dav_gen", "latex": "$\\sum_\\omega \\gamma(\\omega)\\,\\mathcal{D}[L_\\omega]$", "size": 20, "x": 260, "y": 330, "anchor": "tc"},
+    {"type": "eq", "name": "dav_L", "latex": "$\\displaystyle L_\\omega=\\sum_{E_j-E_i=\\omega} X_{ij}\\,|i\\rangle\\langle j|$", "size": 20, "x": 260, "y": 366, "anchor": "tc"},
+    {"type": "eq", "name": "ule_gen", "latex": "$\\mathcal{D}[L]$", "size": 20, "x": 700, "y": 330, "anchor": "tc"},
+    {"type": "eq", "name": "ule_L", "latex": "$\\displaystyle L=\\sum_{ij}\\sqrt{\\gamma(E_i-E_j)}\\,X_{ij}\\,|i\\rangle\\langle j|$", "size": 20, "x": 700, "y": 364, "anchor": "tc"},
+    {"type": "text", "name": "Davies caption", "x": 70, "y": 420, "w": 380, "h": 26, "size": 14, "color": "595959",
+     "text": ["one jump operator per Bohr frequency ", ["ω", {"i": true}]]},
+    {"type": "text", "name": "ULME caption", "x": 510, "y": 420, "w": 380, "h": 26, "size": 14, "color": "595959",
+     "text": "one jump operator for all transitions"}
+  ]
+}

@@ -1,0 +1,339 @@
+diff --git a/.gitignore b/.gitignore
+index 2d9f16e..cbd74ab 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,2 +1,5 @@
+ .build/
+ .swiftpm/
++dist/
++tools/addin_build/.venv/
++__pycache__/
+diff --git a/AppEventHandler.cls b/AppEventHandler.cls
+index bd9c8a1..adbfb45 100644
+--- a/AppEventHandler.cls
++++ b/AppEventHandler.cls
+@@ -17,3 +17,24 @@ Private Sub App_WindowBeforeDoubleClick(ByVal Sel As Selection, ByRef Cancel As
+         Cancel = True
+     End If
+ End Sub
++
++' Automatic update of displays whose LaTeX source was changed outside IguanaTex (see AutoRegenerate module)
++Private Sub App_WindowSelectionChange(ByVal Sel As Selection)
++    NoteAppEvent "WindowSelectionChange"
++    AutoCheckCurrentSlide
++End Sub
++
++Private Sub App_SlideSelectionChanged(ByVal SldRange As SlideRange)
++    NoteAppEvent "SlideSelectionChanged"
++    AutoCheckCurrentSlide
++End Sub
++
++Private Sub App_PresentationBeforeSave(ByVal Pres As Presentation, Cancel As Boolean)
++    NoteAppEvent "PresentationBeforeSave"
++    AutoCheckCurrentSlide
++End Sub
++
++Private Sub App_PresentationOpen(ByVal Pres As Presentation)
++    NoteAppEvent "PresentationOpen"
++    StampPresentation Pres
++End Sub
+diff --git a/LatexForm.frm b/LatexForm.frm
+index 785bd52..d188652 100644
+--- a/LatexForm.frm
++++ b/LatexForm.frm
+@@ -30,7 +30,6 @@ Private TemplateNameSortedListString As String
+ Private FormHeightWidthSet As Boolean
+ Private DoneWithActivation As Boolean
+ 
+-Private theAppEventHandler As New AppEventHandler
+ 
+ #If Mac Then
+     Public TextWindow1 As New TextWindow
+@@ -41,7 +40,9 @@ Private theAppEventHandler As New AppEventHandler
+ #End If
+ 
+ Sub InitializeApp()
+-    Set theAppEventHandler.App = Application
++    ' The event handler is kept in a standard module: a variable on this form would be
++    ' destroyed as soon as the form is unloaded (which Auto_Open does right away).
++    HookAppEvents "Auto_Open"
+     
+     AddMenuItem "New Latex display...", "NewLatexEquation", 18 '226
+     AddMenuItem "Edit Latex display...", "EditLatexEquation", 37
+@@ -51,6 +52,8 @@ Sub InitializeApp()
+     AddMenuItem "Settings...", "LoadSettingsForm", 548
+     AddMenuItem "Insert vector file...", "InsertVectorGraphicsFile", 23
+     AddMenuItem "Generate from .tex...", "LoadDefaultFileAndGenerate", 2649
++    AddMenuItem "Update changed displays", "RegenerateChangedDisplays", 19
++    AddMenuItem "Auto-update changed displays on/off...", "ToggleAutoRegenerate", 548
+     
+ End Sub
+ 
+@@ -97,6 +100,8 @@ Sub UnInitializeApp()
+     RemoveMenuItem "Settings..."
+     RemoveMenuItem "Insert vector file..."
+     RemoveMenuItem "Generate from .tex..."
++    RemoveMenuItem "Update changed displays"
++    RemoveMenuItem "Auto-update changed displays on/off..."
+     ' Clean up older versions
+     RemoveMenuItem "Regenerate selected displays..."
+     RemoveMenuItem "Convert to EMF..."
+@@ -284,7 +289,7 @@ Sub ButtonRun_Click()
+             ErrorMessage = "TeX2img did not return in " & TimeOutTimeString & " seconds and may have hung." _
+                     & vbNewLine & "You should have run TeX2img once outside IguanaTex to make sure its path are set correctly." _
+                     & vbNewLine & "Please make sure your code compiles outside IguanaTex."
+-            ShowError ErrorMessage, RunCommand
++            ReportRunFailure ErrorMessage, RunCommand
+             FrameProcess.Visible = False
+             Exit Sub
+         End If
+@@ -314,12 +319,12 @@ Sub ButtonRun_Click()
+                 ' Error in Latex code
+                 ' Read log file and show it to the user
+                 If fs.FileExists(TempPath & FilePrefix & ".log") Then
+-                    ShowLogFile (TempPath + FilePrefix + ".log")
++                    ReportRunFailure ErrorMessage, RunCommand, TempPath & FilePrefix & ".log"
+                 Else
+                     ErrorMessage = "latex did not return in " & TimeOutTimeString & " seconds and may have hung." _
+                     & vbNewLine & "Please make sure your code compiles outside IguanaTex." _
+                     & vbNewLine & "You may also try generating in Debug mode, as it will let you know if any font/package is missing."
+-                    ShowError ErrorMessage, RunCommand
++                    ReportRunFailure ErrorMessage, RunCommand
+                 End If
+                 FrameProcess.Visible = False
+                 Exit Sub
+@@ -335,7 +340,7 @@ Sub ButtonRun_Click()
+                 If (RetValConv& <> 0 Or Not fs.FileExists(TempPath & FilePrefix & ".pdf")) Then
+                     ' Error in DVI to PDF conversion
+                     ErrorMessage = "Error while using dvipdfmx to convert from " & OutputType & " to PDF."
+-                    ShowError ErrorMessage, RunCommand
++                    ReportRunFailure ErrorMessage, RunCommand
+                     FrameProcess.Visible = False
+                     Exit Sub
+                 End If
+@@ -360,12 +365,12 @@ Sub ButtonRun_Click()
+                 ' Error in Latex code
+                 ' Read log file and show it to the user
+                 If fs.FileExists(TempPath & FilePrefix & ".log") Then
+-                    ShowLogFile (TempPath & FilePrefix & ".log")
++                    ReportRunFailure ErrorMessage, RunCommand, TempPath & FilePrefix & ".log"
+                 Else
+                     ErrorMessage = latex_command & " did not return in " & TimeOutTimeString & " seconds and may have hung." _
+                     & vbNewLine & "Please make sure your code compiles outside IguanaTex." _
+                     & vbNewLine & "You may also try generating in Debug mode, as it will let you know if any font/package is missing"
+-                    ShowError ErrorMessage, RunCommand
++                    ReportRunFailure ErrorMessage, RunCommand
+                 End If
+                 FrameProcess.Visible = False
+                 Exit Sub
+@@ -387,7 +392,7 @@ Sub ButtonRun_Click()
+                     ErrorMessage = "TeX2img's pdfiumdraw did not return in " & TimeOutTimeString & " seconds and may have hung." _
+                             & vbNewLine & "You should have run TeX2img once outside IguanaTex to make sure its path are set correctly." _
+                             & vbNewLine & "Please make sure your code compiles outside IguanaTex."
+-                    ShowError ErrorMessage, RunCommand
++                    ReportRunFailure ErrorMessage, RunCommand
+                     FrameProcess.Visible = False
+                     Exit Sub
+                 End If
+@@ -410,7 +415,7 @@ Sub ButtonRun_Click()
+                 If (RetValConv& <> 0 Or Not fs.FileExists(TempPath & FilePrefix & ".svg")) Then
+                     ' Error in DVI/XDV/PDF to SVG conversion
+                     ErrorMessage = "Error while using dvisvgm to convert from " & OutputType & " to SVG."
+-                    ShowError ErrorMessage, RunCommand
++                    ReportRunFailure ErrorMessage, RunCommand
+                     FrameProcess.Visible = False
+                     Exit Sub
+                 End If
+@@ -440,7 +445,7 @@ Sub ButtonRun_Click()
+                 If (RetValConv& <> 0 Or Not fs.FileExists(TempPath & FilePrefix & ".bbx")) Then
+                     ' Error in bounding box computation
+                     ErrorMessage = "Error while using Ghostscript to compute the bounding box. Is your path correct?"
+-                    ShowError ErrorMessage, RunCommand
++                    ReportRunFailure ErrorMessage, RunCommand
+                     FrameProcess.Visible = False
+                     Exit Sub
+                 End If
+@@ -456,7 +461,7 @@ Sub ButtonRun_Click()
+                     If (RetValConv& <> 0 Or Not fs.FileExists(TempPath & FilePrefix & "_tmp.pdf")) Then
+                         ' Error in PDF crop
+                         ErrorMessage = "Error while using Ghostscript to crop the PDF. Is your path correct?"
+-                        ShowError ErrorMessage, RunCommand
++                        ReportRunFailure ErrorMessage, RunCommand
+                         FrameProcess.Visible = False
+                         Exit Sub
+                     End If
+@@ -471,7 +476,7 @@ Sub ButtonRun_Click()
+                     If (RetValConv& <> 0 Or Not fs.FileExists(TempPath & FilePrefix & "_tmp.png")) Then
+                         ' Error in PDF to PNG conversion
+                         ErrorMessage = "Error while using Ghostscript to convert from PDF to PNG. Is your path correct?"
+-                        ShowError ErrorMessage, RunCommand
++                        ReportRunFailure ErrorMessage, RunCommand
+                         FrameProcess.Visible = False
+                         Exit Sub
+                     End If
+@@ -485,7 +490,7 @@ Sub ButtonRun_Click()
+                         ' Error in PDF to PNG conversion
+                         ErrorMessage = "Error while using ImageMagick to change the PNG DPI. Is your path correct?" _
+                         & vbNewLine & "The full path is needed to avoid conflict with Windows's built-in convert.exe."
+-                        ShowError ErrorMessage, RunCommand
++                        ReportRunFailure ErrorMessage, RunCommand
+                         FrameProcess.Visible = False
+                         Exit Sub
+                     End If
+@@ -508,7 +513,7 @@ Sub ButtonRun_Click()
+                     If (RetValConv& <> 0 Or Not fs.FileExists(TempPath & FilePrefix & ".png")) Then
+                         ErrorMessage = "dvipng failed, or did not return in " & TimeOutTimeString & " seconds and may have hung." _
+                             & vbNewLine & "You may also try generating in Debug mode, as it will let you know if any font is missing."
+-                        ShowError ErrorMessage, RunCommand
++                        ReportRunFailure ErrorMessage, RunCommand
+                         FrameProcess.Visible = False
+                         Exit Sub
+                     End If
+@@ -948,6 +953,8 @@ Sub ButtonRun_Click()
+     
+     ' Select the new shape
+     NewShape.Select
++    ' Tell automatic regeneration (AutoRegenerate module) that the display was replaced
++    gQuietSucceeded = True
+     
+     
+     ' Delete temp files if not in debug mode, external editor not used, and chose not to keep them in Main Settings
+@@ -968,8 +975,12 @@ Sub ButtonRun_Click()
+ Exit Sub
+    
+ FileNotWritable:
+-   MsgBox "An error occurred while deleting temporary files """ & TempPath & FilePrefix & ".*""." & vbCrLf & _
+-          "Please make sure none of these files is open in another application."
++   If gQuietMode Then
++       gQuietError = "Could not write the temporary file " & TempPath & FilePrefix & ".tex"
++   Else
++       MsgBox "An error occurred while deleting temporary files """ & TempPath & FilePrefix & ".*""." & vbCrLf & _
++              "Please make sure none of these files is open in another application."
++   End If
+ End Sub
+ 
+ Private Sub AddTagsToShape(ByVal vSh As Shape)
+@@ -987,9 +998,28 @@ Private Sub AddTagsToShape(ByVal vSh As Shape)
+         .Add "LATEXFORMWIDTH", Str(LatexForm.Width)
+         .Add "LATEXFORMWRAP", TextWindow1.WordWrap
+         .Add "BitmapVector", ComboBoxBitmapVector.ListIndex
++        ' Used to detect that LATEXADDIN was changed outside IguanaTex (see AutoRegenerate module)
++        .Add "IGUANATEXRENDERED", LatexSourceHash(TextWindow1.Text)
++        .Add "IGUANATEXSTATUS", "ok"
+     End With
+ End Sub
+ 
++Private Sub ReportRunFailure(ByVal ErrorMessage As String, ByVal RunCommand As String, _
++                             Optional ByVal LogFile As String = vbNullString)
++    ' In quiet mode (automatic regeneration), record the error instead of showing a dialog
++    If gQuietMode Then
++        If LogFile <> vbNullString Then
++            gQuietError = SummarizeLatexLog(LogFile)
++        Else
++            gQuietError = ErrorMessage
++        End If
++    ElseIf LogFile <> vbNullString Then
++        ShowLogFile LogFile
++    Else
++        ShowError ErrorMessage, RunCommand
++    End If
++End Sub
++
+ Private Sub ShowLogFile(LogFileName As String)
+     LogFileViewer.TextBox1.Text = ReadAll(LogFileName)
+     LogFileViewer.TextBox1.ScrollBars = fmScrollBarsBoth
+@@ -1557,7 +1587,7 @@ Sub RetrieveOldShapeInfo(ByVal oldshape As Shape, ByVal mainText As String)
+             TextBoxLocalDPI.Text = CStr(val(NormalizeDecimalNumber(.item("OUTPUTDPI"))))
+         End If
+         If .item("BitmapVector") <> vbNullString Then
+-            ComboBoxBitmapVector.ListIndex = .item("BitmapVector")
++            SetListIndexFromTag ComboBoxBitmapVector, .item("BitmapVector")
+         End If
+         If .item("TRANSPARENCY") <> vbNullString Then
+             checkboxTransp.value = SanitizeBoolean(.item("TRANSPARENCY"), True)
+@@ -1570,11 +1600,11 @@ Sub RetrieveOldShapeInfo(ByVal oldshape As Shape, ByVal mainText As String)
+         If .item("COLORHEX") <> vbNullString Then
+             TextBoxChooseColor.Text = .item("COLORHEX")
+         End If
+-        If .item("IGUANATEXCURSOR") <> vbNullString Then
+-            CursorPosition = .item("IGUANATEXCURSOR")
++        If IsNumeric(.item("IGUANATEXCURSOR")) Then
++            CursorPosition = val(.item("IGUANATEXCURSOR"))
+         End If
+         If .item("LATEXENGINEID") <> vbNullString Then
+-            ComboBoxLaTexEngine.ListIndex = .item("LATEXENGINEID")
++            SetListIndexFromTag ComboBoxLaTexEngine, .item("LATEXENGINEID")
+         End If
+         If .item("LATEXFORMHEIGHT") <> vbNullString Then
+             LatexForm.Height = val(NormalizeDecimalNumber(.item("LATEXFORMHEIGHT")))
+@@ -1596,11 +1626,25 @@ Sub RetrieveOldShapeInfo(ByVal oldshape As Shape, ByVal mainText As String)
+     
+     Apply_BitmapVector_Change
+     FormHeightWidthSet = FormHeightSet And FormWidthSet
++    ' The source may have been edited outside IguanaTex, so the stored cursor can be out of range
++    If CursorPosition < 0 Or CursorPosition > Len(TextWindow1.Text) Then CursorPosition = Len(TextWindow1.Text)
++    #If Mac Then
++        If CursorPosition > 32767 Then CursorPosition = 32767 ' SelStart is an Integer on Mac
++    #End If
+     TextWindow1.SelStart = CursorPosition
+     textboxSize.Enabled = False
+ End Sub
+ 
+ 
++Private Sub SetListIndexFromTag(ByVal Combo As Object, ByVal TagValue As String)
++    ' Ignore tag values that are not a valid index (e.g. after an edit outside IguanaTex)
++    If IsNumeric(TagValue) Then
++        Dim idx As Long
++        idx = CLng(val(TagValue))
++        If idx >= 0 And idx < Combo.ListCount Then Combo.ListIndex = idx
++    End If
++End Sub
++
+ Private Function SanitizeBoolean(ByVal Str As String, ByVal Def As Boolean) As Boolean
+     On Error GoTo ErrWrongBoolean:
+     SanitizeBoolean = CBool(Str)
+diff --git a/Utils.bas b/Utils.bas
+index 78eef8c..9149eb9 100644
+--- a/Utils.bas
++++ b/Utils.bas
+@@ -210,8 +210,12 @@ Public Function IsPathWritable(ByVal TempPath As String) As Boolean
+ 
+ TempFolderNotWritable:
+     IsPathWritable = False
+-    MsgBox "The temporary folder " & TempPath & " appears not to be writable." & vbCrLf & _
+-            "If you're trying to use a relative path, you need to have saved your presentation once."
++    If gQuietMode Then
++        gQuietError = "The temporary folder " & TempPath & " appears not to be writable."
++    Else
++        MsgBox "The temporary folder " & TempPath & " appears not to be writable." & vbCrLf & _
++                "If you're trying to use a relative path, you need to have saved your presentation once."
++    End If
+ End Function
+ 
+ Public Function CleanPath(TempPath As String) As String
+@@ -732,7 +736,9 @@ Public Function convertSVG(inSh As Shape, ByVal ScalingX As Single, ByVal Scalin
+     inSh.Select
+     Dim ConversionSuccessful As Boolean
+     ConversionSuccessful = ApplySVGEdit
+-    If ConversionSuccessful = False Then
++    If ConversionSuccessful = False And gQuietMode Then
++        Debug.Print "IguanaTex: SVG conversion to Shape was unsuccessful, inserted the SVG as is."
++    ElseIf ConversionSuccessful = False Then
+         MsgBox "SVG conversion to Shape was unsuccessful. " & vbNewLine _
+              & "File will be inserted as is, " _
+              & "please make sure it displays correctly." & vbNewLine _
+diff --git a/change.log b/change.log
+index 59c11ee..8783ede 100644
+--- a/change.log
++++ b/change.log
+@@ -1,3 +1,10 @@
++New in IguanaTex (unreleased)
++- (Win/Mac) Displays whose LaTeX source (LATEXADDIN tag) was changed outside IguanaTex, e.g. by an AI assistant running in PowerPoint, are recompiled automatically when the shape is selected or the slide changes ("Auto-update" toggle in the ribbon, on by default). New "Update changed displays" command does the same for the whole presentation. See AI_EDITING.md.
++- (Win/Mac) A shape that only carries a LATEXADDIN tag is turned into a new display at its position.
++- (Win/Mac) New tags: IGUANATEXRENDERED (hash of the source last compiled), IGUANATEXSTATUS (ok/error) and IGUANATEXERROR (short LaTeX error message) so that assistants can see compilation errors.
++- (Win/Mac) Invalid cursor, engine or output-type tags no longer cause errors when editing a display.
++- (Win/Mac) Fixed application events (e.g. double-click to edit a display) never being active: the event handler lived on the editor form and was destroyed when the form was unloaded at start-up. It is now hooked from the ribbon's onLoad callback.
++
+ New in IguanaTex 1.62.1 (January 30, 2025)
+ - (Win/Mac) Added checkbox to let user decide whether to specify the color of a Shape display or not. Specifying a color in IguanaTex can interfere with color commands in the LaTeX source, or corrupt some displays such as tikz diagrams (fixes https://github.com/Jonathan-LeRoux/IguanaTex/issues/80)
+ - (Win/Mac) Fixed handling of VBA Shape Tags for different locales (fixes https://github.com/Jonathan-LeRoux/IguanaTex/pull/79)

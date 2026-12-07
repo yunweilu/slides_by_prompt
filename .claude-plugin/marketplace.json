@@ -1,0 +1,14 @@
+{
+  "name": "slides-by-prompt",
+  "owner": { "name": "Yunwei Lu", "url": "https://github.com/yunweilu" },
+  "metadata": { "description": "Slide-making skills for Claude Code (PowerPoint + IguanaTeX, macOS)." },
+  "plugins": [
+    {
+      "name": "slides-by-prompt",
+      "source": "./",
+      "description": "Make and edit PowerPoint decks from prompts on macOS: IQ / UdeS template, IguanaTeX equations, scrubbable animations, editing decks open in PowerPoint.",
+      "version": "1.0.0",
+      "category": "productivity"
+    }
+  ]
+}
